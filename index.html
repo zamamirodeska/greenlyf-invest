@@ -46,8 +46,6 @@
 html {
   background: var(--bg-void);
   color: var(--text);
-  scroll-behavior: smooth;
-  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -2736,9 +2734,11 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
     });
   });
 
+  let sceneDirty = true;
   let scrollRaf = false;
   function updateScrollUI() {
     scrollRaf = false;
+    sceneDirty = true;
     const y = window.scrollY;
 
     if (heroInner && !reduced && y < window.innerHeight) {
@@ -2805,6 +2805,7 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
   resizeBg();
   window.addEventListener('resize', () => {
     resizeBg();
+    sceneDirty = true;
     updateTableEdges();
     syncAllPills(true);
   }, { passive: true });
@@ -2829,6 +2830,7 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
     closing:    { gx: 0.24, gy: 0.92, px: 0.76, py: 0.88, gA: 0.30, pA: 0.26, dim: 0.00, r: 0.52 }
   };
   let curScene = { gx: 0.18, gy: 0.18, px: 0.82, py: 0.62, gA: 0.24, pA: 0.18, dim: 0.04, r: 0.44 };
+  let targetScene = scenes.top;
 
   function getActiveScene() {
     if (closingSec && closingSec.getBoundingClientRect().top <= window.innerHeight * 0.65) return scenes.closing;
@@ -2849,7 +2851,11 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
     phase += 0.0024 * dt;
     moodCur += (moodTarget - moodCur) * (0.05 * dt);
 
-    const tgt = getActiveScene();
+    if (sceneDirty) {
+      targetScene = getActiveScene();
+      sceneDirty = false;
+    }
+    const tgt = targetScene;
     const sl = 0.04 * dt;
     curScene.gx += (tgt.gx - curScene.gx) * sl;
     curScene.gy += (tgt.gy - curScene.gy) * sl;

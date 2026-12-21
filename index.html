@@ -47,10 +47,12 @@ html {
   background: var(--bg-void);
   color: var(--text);
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
 }
 
 body {
-  position: relative;
+  width: 100%;
   min-height: 100dvh;
   background: var(--bg-void);
   color: var(--text);
@@ -58,6 +60,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+  overscroll-behavior-x: none;
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
 }
@@ -96,6 +99,7 @@ body {
   -webkit-backdrop-filter: blur(22px) saturate(165%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.075);
 }
+.nav-skirt { display: none; }
 
 .nav-inner {
   max-width: var(--max-w);
@@ -283,7 +287,16 @@ body {
 .nav-actions .btn-ghost:hover { color: var(--text); }
 
 /* Layout Shell */
-main, footer { position: relative; z-index: 2; }
+main, footer { position: relative; z-index: 2; width: 100%; overflow-x: clip; }
+.hero, .band, .closing { overflow-x: clip; }
+@supports not (overflow-x: clip) {
+  main, footer, .hero, .band, .closing { overflow-x: hidden; }
+}
+
+/* Mobile Package Cards (Hidden on Desktop; Zero Touch to Desktop Table) */
+#pkgCards { display: none; }
+body.lb-open { overflow: hidden; }
+body.lb-open .mobile-dock { opacity: 0 !important; pointer-events: none !important; }
 .wrap {
   width: 100%;
   max-width: var(--max-w);
@@ -1647,6 +1660,421 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
   .closing { padding: clamp(82px, 11dvh, 116px) 0 clamp(68px, 9dvh, 98px); }
 }
 
+@media (hover: none) {
+  .is-zoomable .zoom-cue { opacity: 0.86; transform: scale(1); }
+}
+
+/* Dedicated Native Mobile Experience (<= 719px) — Zero Side Effects on Desktop */
+@media (max-width: 719px) {
+  html, body { scrollbar-width: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+  #bgCanvas, .vignette {
+    bottom: auto;
+    height: 100vh;
+    height: 100lvh;
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
+  }
+
+  .wrap { padding: 0 18px; }
+
+  /* Fixed Top Header — Borderless Obsidian + Notch Safe (Zero Hairlines, Zero Chopping) */
+  .site-nav {
+    width: 100%;
+    height: calc(56px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+    border-bottom: none;
+    background: rgba(5, 8, 6, 0.96);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .nav-skirt {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% - 1px);
+    height: 19px;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(5, 8, 6, 0.96) 0%, rgba(5, 8, 6, 0.44) 52%, rgba(5, 8, 6, 0) 100%);
+    will-change: opacity;
+  }
+  .nav-inner { width: 100%; padding: 0 16px; gap: 10px; }
+  .brand-logo-img { height: 24px; max-width: 116px; }
+  .brand-logo-img.on-plate { height: 30px; padding: 3px 8px; }
+  .nav-actions { gap: 4px; }
+  .nav-actions .btn-ghost { height: 34px; padding: 0 10px; font-size: 12px; }
+  .nav-actions .btn-primary { height: 34px; padding: 0 12px; font-size: 12px; }
+
+  /* Floating Bottom Dock — Inset-Centered + Equal 4-Tab Quarters + GPU Layer */
+  .mobile-dock {
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+    width: min(calc(100% - 24px), 360px);
+    max-width: none;
+    bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 4px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px;
+    background: linear-gradient(145deg, hsla(var(--h), var(--s), 44%, 0.16) 0%, rgba(10, 14, 12, 0.92) 100%);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    transform: translate3d(0, 18px, 0) scale(0.96);
+    -webkit-transform: translate3d(0, 18px, 0) scale(0.96);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    will-change: transform, opacity;
+  }
+  .mobile-dock.visible {
+    transform: translate3d(0, 0, 0) scale(1);
+    -webkit-transform: translate3d(0, 0, 0) scale(1);
+  }
+  .mobile-dock .seg-slider { transition: transform 0.20s var(--ease), width 0.20s var(--ease); }
+  .mobile-dock a {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    height: 38px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+
+  /* Hero — Stable svh Height + Optically Centered Stacked CTA Spine */
+  .hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: calc(74px + env(safe-area-inset-top, 0px)) 0 42px;
+  }
+  .hero h1 { font-size: clamp(38px, 11.8vw, 56px); line-height: 0.99; }
+  .hero-lead { margin-top: 18px; font-size: 15.5px; max-width: 340px; }
+  .hero-cta {
+    margin-top: 26px;
+    width: auto;
+    max-width: 100%;
+    flex-direction: column;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .hero-cta .btn-primary.lg {
+    width: auto;
+    min-width: 196px;
+    height: 46px;
+    padding: 0 28px;
+    font-size: 14.5px;
+    border-radius: 11px;
+  }
+  .hero-cta .btn-ghost.lg {
+    width: auto;
+    height: 38px;
+    padding: 0 20px;
+    font-size: 13.5px;
+    color: var(--text-2);
+  }
+  .scroll-cue { margin-top: 26px; gap: 8px; }
+
+  /* Band Rhythm & Grid Safety (minmax(0, 1fr) Prevents Blowouts) */
+  .band {
+    padding: 40px 0;
+    scroll-margin-top: calc(64px + env(safe-area-inset-top, 0px));
+  }
+  .band-head { margin-bottom: 18px; }
+  .band-head h2 { font-size: clamp(24px, 6.8vw, 31px); }
+  .band-head p { font-size: 14px; }
+
+  .mission-grid,
+  .prod-panel.is-active,
+  .engine-grid,
+  .safety-rules,
+  .exp-grid,
+  .voices-grid { grid-template-columns: minmax(0, 1fr); }
+
+  .mission-grid { gap: 22px; }
+  .jewel-aura { inset: -10%; filter: blur(34px); opacity: 0.24; }
+  .jewel-frame.portrait img { max-height: min(44svh, 320px); }
+  .mission-quote { font-size: clamp(20px, 5.4vw, 24px); line-height: 1.28; }
+  .mission-author { margin-top: 14px; }
+
+  .reality-row {
+    margin-top: 24px;
+    padding-top: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .stat-open .stat-num { font-size: clamp(32px, 8.8vw, 42px); }
+  .stat-open h3 { margin-top: 8px; font-size: 14.5px; }
+  .stat-open p { margin-top: 4px; font-size: 12.5px; line-height: 1.42; }
+
+  .pillars-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .pillar {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: 10px;
+    padding-top: 15px;
+    align-items: baseline;
+  }
+  .pillar .num { grid-row: span 2; }
+  .pillar h3 { margin-top: 0; font-size: 16px; }
+  .pillar p { margin-top: 4px; font-size: 13.5px; grid-column: 2; }
+
+  /* Product Showcase — Sticky Contextual Switcher (Zero Desktop Change) */
+  .prod-head-row, .pkg-head-row { display: contents; }
+  .prod-head-row.reveal, .pkg-head-row.reveal { opacity: 1; transform: none; transition: none; }
+  .prod-head-row .band-head { margin-bottom: 12px; }
+
+  .prod-controls {
+    position: sticky;
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    z-index: 30;
+    margin: 0 -18px 14px;
+    padding: 6px 18px 9px;
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
+  }
+  .prod-controls::before, .pkg-toolbar::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    bottom: -20px;
+    left: 0;
+    right: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(5, 8, 6, 0.96) 0%, rgba(5, 8, 6, 0.96) calc(100% - 20px), rgba(5, 8, 6, 0.44) calc(100% - 9px), rgba(5, 8, 6, 0) 100%);
+    opacity: var(--bar-bg-a, 0);
+    will-change: opacity;
+  }
+  .prod-controls > *, .pkg-toolbar > * {
+    position: relative;
+    z-index: 1;
+    opacity: var(--bar-ctrl-a, 1);
+    will-change: opacity;
+  }
+
+  .prod-controls .seg-group { width: 100%; background: rgba(19, 22, 20, 0.96); }
+  .prod-controls .seg-group button {
+    height: 36px;
+    padding: 0 6px;
+    font-size: clamp(11px, 3vw, 12.5px);
+    letter-spacing: -0.02em;
+  }
+  .thumb-strip { justify-content: center; margin-bottom: 12px; }
+  .seg-group.compact button { height: 34px; padding: 0 14px; }
+  .product-stage img { max-height: min(40svh, 300px); }
+  .product-stage.ui-frame img { max-height: min(42svh, 320px); }
+  .prod-copy h3 { font-size: clamp(23px, 6.2vw, 28px); }
+  .prod-desc { margin-top: 12px; font-size: 14.5px; line-height: 1.52; }
+  .spec-strip {
+    margin-top: 20px;
+    padding: 15px 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .spec-item strong { font-size: clamp(17px, 4.9vw, 22px); }
+  .spec-item span { font-size: 11px; }
+  .compare-pair {
+    margin-top: 20px;
+    padding: 15px 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .compare-col .price { font-size: clamp(16px, 4.4vw, 22px); }
+  .compare-col p { font-size: 12px; }
+  .clean-list { margin-top: 18px; gap: 12px; }
+
+  /* Engine & Safety Net (Zero Negative Horizontal Margin) */
+  .ledger-item { margin: 0; padding: 12px 2px; gap: 10px; }
+  .ledger-item::after { left: 2px; right: 2px; }
+  .ledger-item strong { font-size: 14.5px; }
+  .ledger-item span { font-size: 12.5px; }
+  .ledger-item .val { font-size: 12.5px; }
+  .safety-panel { padding: 20px 16px 18px; border-radius: 15px; }
+
+  /* Packages — Sticky Comparison Bar + Dot-Free Obsidian Glass Cards */
+  .pkg-head-row .band-head { margin-bottom: 10px; }
+  .pkg-swipe-hint { display: none; }
+  .pkg-toolbar {
+    position: sticky;
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    z-index: 30;
+    margin: 0 -18px 12px;
+    padding: 5px 18px 8px;
+    gap: 5px;
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
+  }
+  .pkg-toolbar .seg-group { padding: 3px; border-radius: 10px; background: rgba(19, 22, 20, 0.96); }
+  .pkg-toolbar .seg-group .seg-slider { border-radius: 7px; }
+  .pkg-toolbar .seg-group button { height: 33px; font-size: 12px; border-radius: 7px; }
+  .pkg-toolbar.is-multi .line-scope-note {
+    height: 39px;
+    width: 100%;
+    padding: 0 12px;
+    justify-content: center;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-3);
+    font-size: 11.5px;
+    letter-spacing: 0.015em;
+  }
+  #tableScroll { display: none; }
+  #pkgCards { display: flex; flex-direction: column; gap: 10px; }
+
+  .pkg-card {
+    width: 100%;
+    text-align: left;
+    appearance: none;
+    -webkit-appearance: none;
+    font-family: inherit;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 15px 13px;
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.042) 0%, rgba(10, 14, 12, 0.78) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.075), 0 8px 24px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.22s var(--ease), box-shadow 0.22s var(--ease), transform 0.16s var(--ease);
+  }
+  .pkg-card:active { transform: scale(0.985); }
+  .pkg-card.is-active {
+    background: linear-gradient(110deg, hsla(var(--h), var(--s), 44%, 0.22) 0%, rgba(255, 255, 255, 0.055) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 32px rgba(0, 0, 0, 0.36);
+  }
+  .pkg-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .pkg-card-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .pkg-card-name {
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: rgba(255, 255, 255, 0.84);
+    line-height: 1.2;
+    transition: color 0.18s var(--ease);
+  }
+  .pkg-card.is-active .pkg-card-name { color: #ffffff; }
+  .pkg-card-sub {
+    font-size: 11.5px;
+    color: var(--text-3);
+    line-height: 1.25;
+  }
+  .pkg-card-inc { margin-top: 5px; }
+  .pkg-card-hero-num {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .pkg-card-max {
+    display: block;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: rgba(255, 255, 255, 0.72);
+    line-height: 1.15;
+    white-space: nowrap;
+    transition: color 0.18s var(--ease);
+  }
+  .pkg-card.is-active .pkg-card-max { color: var(--accent); }
+  .pkg-card-hero-num > span {
+    display: block;
+    margin-top: 2px;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .pkg-card-metrics {
+    margin-top: 11px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pkg-m span {
+    display: block;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+  .pkg-m strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .table-note { margin-top: 10px; text-align: center; font-size: 11.5px; }
+
+  /* Scaling Explorer — Zero Overflow at ₱4,200,000 Down to 320px */
+  .explorer-card { margin-top: 14px; padding: 16px 14px; border-radius: 15px; gap: 12px; }
+  .tier-group button { height: 38px; font-size: 12px; }
+  .exp-slider-head { flex-wrap: wrap; gap: 6px 10px; }
+  .slider-box { height: 34px; }
+  .slider-tip { display: none; }
+  .exp-out {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.65fr) minmax(0, 0.78fr);
+    gap: 8px;
+    padding-top: 12px;
+  }
+  .exp-out strong { font-size: clamp(14.5px, 4.3vw, 20px); letter-spacing: -0.03em; }
+  .exp-out span { font-size: 10.5px; }
+
+  /* Voices, Closing, Footer, Lightbox */
+  .voices-grid { gap: 22px; }
+  .voice { padding-top: 16px; }
+  .voice p { font-size: 14.5px; line-height: 1.56; }
+  .closing { padding: 62px 0 52px; }
+  .closing h2 { font-size: clamp(27px, 7.6vw, 35px); }
+  .site-footer { padding: 20px 0 calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .footer-row { flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+  .footer-links { justify-content: center; gap: 12px 18px; }
+  .lightbox-close {
+    width: 44px;
+    height: 44px;
+    top: calc(max(14px, env(safe-area-inset-top, 0px)) + 4px);
+    right: calc(max(14px, env(safe-area-inset-right, 0px)) + 4px);
+  }
+  .lightbox-img-wrap { max-height: 76svh; }
+  .lightbox-img-wrap img { max-height: 74svh; }
+}
+
+/* Ultra-Compact Phones (<= 374px, e.g., iPhone SE 1st Gen / 320px-360px Android) */
+@media (max-width: 374px) {
+  .wrap { padding: 0 14px; }
+  .prod-controls { margin: 0 -14px 14px; padding: 6px 14px 9px; }
+  .pkg-toolbar { margin: 0 -14px 12px; padding: 5px 14px 8px; }
+  .nav-inner { padding: 0 12px; gap: 6px; }
+  .brand-logo-img { height: 22px; max-width: 98px; }
+  .nav-actions .btn-ghost { padding: 0 8px; font-size: 11.5px; }
+  .nav-actions .btn-primary { padding: 0 10px; font-size: 11.5px; }
+  .compare-pair { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .pkg-card-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
@@ -1674,6 +2102,7 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
       <a href="https://www.greenlyf.one/vault/signup" class="btn-primary">Create Account</a>
     </div>
   </div>
+  <div class="nav-skirt" aria-hidden="true"></div>
 </header>
 
 <nav class="mobile-dock" id="mobileDock" aria-label="Quick navigation">
@@ -1989,8 +2418,11 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
         </div>
       </div>
 
-      <div class="table-scroll reveal" id="tableScroll">
-        <table class="ledger-table" id="pkgTable"></table>
+      <div class="pkg-views reveal">
+        <div class="table-scroll" id="tableScroll">
+          <table class="ledger-table" id="pkgTable"></table>
+        </div>
+        <div class="pkg-cards" id="pkgCards" aria-label="Package tiers"></div>
       </div>
       <p class="table-note" id="tableNote"></p>
 
@@ -2165,6 +2597,7 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
   let curPairs = 12;
   let moodTarget = 0;
   let moodCur = 0;
+  let lastNavH = 56;
 
   function fmtPhp(n) { return '₱' + Math.round(n).toLocaleString('en-US'); }
 
@@ -2188,10 +2621,23 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
   const allPillGroups = Array.from(document.querySelectorAll('.seg-group, .tier-group, #desktopNav, #mobileDock'));
   function syncAllPills(instant) { allPillGroups.forEach(g => syncPill(g, instant)); }
 
-  /* ---- Ledger Table & Scroll Shadow ---- */
+  /* ---- Ledger Table (Desktop) & Glass Cards (Mobile) ---- */
   const pkgTable = document.getElementById('pkgTable');
+  const pkgCards = document.getElementById('pkgCards');
   const tableScroll = document.getElementById('tableScroll');
   const tableNote = document.getElementById('tableNote');
+
+  function pkgNoteText() {
+    const mobile = window.matchMedia && window.matchMedia('(max-width: 719px)').matches;
+    if (curAcct === '1') {
+      return mobile
+        ? 'Tap any tier to model its daily payout below (Tier 3, 50% rate).'
+        : 'Click any row to model its daily payout below (Tier 3, 50% rate).';
+    }
+    return curAcct === '3'
+      ? 'Opening 3 accounts triggers immediate self-referral cashback and multiplies ceiling limits across both lines.'
+      : 'Opening 7 accounts maximizes self-referral cashback and raises monthly Tier 3 pairing ceilings across both lines.';
+  }
 
   function updateTableEdges() {
     if (!tableScroll) return;
@@ -2205,6 +2651,13 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
     pkgTable.querySelectorAll('tbody tr').forEach(tr => {
       tr.classList.toggle('is-active', Number(tr.dataset.tier) === curTier);
     });
+    if (pkgCards) {
+      pkgCards.querySelectorAll('.pkg-card').forEach(card => {
+        const active = Number(card.dataset.tier) === curTier;
+        card.classList.toggle('is-active', active);
+        card.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
   }
 
   let lastColCount = 0;
@@ -2284,19 +2737,81 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
     return map;
   }
 
+  function renderMobileCards(rows, jobs) {
+    if (!pkgCards) return;
+    const isSingle = curAcct === '1';
+    const labels = isSingle
+      ? ['Entry', 'Direct 10%', 'Pair Cap', 'Max / day']
+      : ['Capital', 'Cashback', 'Net Cost', 'Max / day'];
+    const existing = pkgCards.querySelectorAll('.pkg-card');
+
+    if (existing.length === rows.length) {
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const card = existing[i];
+        const tIdx = isSingle ? r[8] : r[7];
+        card.dataset.tier = String(tIdx);
+        queueCellUpdate(card.querySelector('.pkg-card-name'), r[0], jobs);
+        queueCellUpdate(card.querySelector('.pkg-card-sub'), r[1], jobs);
+        const incEl = card.querySelector('.pkg-card-inc');
+        const incTxt = isSingle ? r[3] : '';
+        if (incTxt) {
+          incEl.style.display = 'inline-flex';
+          queueCellUpdate(incEl, incTxt, jobs);
+        } else {
+          incEl.style.display = 'none';
+          incEl.textContent = '';
+        }
+        queueCellUpdate(card.querySelector('.pkg-card-max'), isSingle ? r[7] : r[6], jobs);
+        const vals = isSingle ? [r[2], r[4], r[5], r[6]] : [r[2], r[3], r[4], r[5]];
+        const mCells = card.querySelectorAll('.pkg-m');
+        for (let m = 0; m < 4; m++) {
+          const sp = mCells[m].querySelector('span');
+          if (sp && sp.textContent !== labels[m]) sp.textContent = labels[m];
+          queueCellUpdate(mCells[m].querySelector('strong'), vals[m], jobs);
+        }
+      }
+      return;
+    }
+
+    let cHtml = '';
+    for (const r of rows) {
+      const tIdx = isSingle ? r[8] : r[7];
+      const incTxt = isSingle ? r[3] : '';
+      const vals = isSingle ? [r[2], r[4], r[5], r[6]] : [r[2], r[3], r[4], r[5]];
+      cHtml += '<button type="button" class="pkg-card" data-tier="' + tIdx + '" aria-pressed="false">'
+        + '<div class="pkg-card-top">'
+        + '<div class="pkg-card-info">'
+        + '<span class="pkg-card-name">' + r[0] + '</span>'
+        + '<span class="pkg-card-sub">' + r[1] + '</span>'
+        + '<span class="meta-chip compact pkg-card-inc"' + (incTxt ? '' : ' style="display:none"') + '>' + incTxt + '</span>'
+        + '</div>'
+        + '<div class="pkg-card-hero-num"><strong class="pkg-card-max pkg-val">' + (isSingle ? r[7] : r[6]) + '</strong><span>Max / mo</span></div>'
+        + '</div>'
+        + '<div class="pkg-card-metrics">'
+        + labels.map((lb, idx) => '<div class="pkg-m"><span>' + lb + '</span><strong class="pkg-val">' + vals[idx] + '</strong></div>').join('')
+        + '</div></button>';
+    }
+    pkgCards.innerHTML = cHtml;
+    pkgCards.querySelectorAll('.pkg-card').forEach(card => {
+      card.addEventListener('click', () => setTier(Number(card.dataset.tier)));
+      card.querySelectorAll('.pkg-val').forEach(node => {
+        const num = parsePhpVal(node.textContent);
+        if (!isNaN(num)) node._numVal = num;
+      });
+    });
+  }
+
   function renderTable() {
-    let head, rows, note;
+    let head, rows;
     if (curAcct === '1') {
       head = ['Package', 'Entry', 'Included', 'Direct (10%)', 'Pair Cap', 'Max Daily', 'Max Monthly'];
       rows = curLine === 'health' ? HEALTH_1 : DIGITAL_1;
-      note = 'Click any row to model its daily payout below (Tier 3, 50% rate).';
     } else {
       head = ['Tier', 'Capital Entry', 'Cashback', 'Net Cost', 'Max Daily (50%)', 'Max Monthly (50%)'];
       rows = curAcct === '3' ? MULTI_3 : MULTI_7;
-      note = curAcct === '3'
-        ? 'Opening 3 accounts triggers immediate self-referral cashback and multiplies ceiling limits across both lines.'
-        : 'Opening 7 accounts maximizes self-referral cashback and raises monthly Tier 3 pairing ceilings across both lines.';
     }
+    const note = pkgNoteText();
 
     const jobs = [];
     const existingRows = pkgTable.querySelectorAll('tbody tr');
@@ -2313,6 +2828,7 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
           queueCellUpdate(tds[c], r[c + 1], jobs);
         }
       }
+      renderMobileCards(rows, jobs);
       tableNote.textContent = note;
       highlightActiveRow();
       lastRowMap = snapshotTableNums(rows, head.length);
@@ -2331,6 +2847,7 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
         + '</tr>';
     }
     pkgTable.innerHTML = html + '</tbody>';
+    renderMobileCards(rows, jobs);
     tableNote.textContent = note;
     highlightActiveRow();
 
@@ -2416,7 +2933,7 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
     const pct = maxF > 0 ? (curPairs / maxF) * 100 : 0;
     pairFill.style.width = pct.toFixed(2) + '%';
     pairThumb.style.left = pct.toFixed(2) + '%';
-    pairTip.style.left = pct.toFixed(2) + '%';
+    pairTip.style.left = 'clamp(54px, ' + pct.toFixed(2) + '%, calc(100% - 54px))';
 
     const skipped = Math.floor(curPairs / 5);
     const paid = curPairs - skipped;
@@ -2496,6 +3013,14 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
       }
     });
     syncAllPills(true);
+    if (window.matchMedia && window.matchMedia('(max-width: 719px)').matches && prodWrap) {
+      const stickH = lastNavH + (prodControlsEl ? prodControlsEl.getBoundingClientRect().height : 57);
+      const topDelta = prodWrap.getBoundingClientRect().top;
+      if (topDelta < stickH - 8) {
+        window.scrollTo({ top: Math.max(0, window.scrollY + topDelta - stickH - 12), behavior: reduced ? 'auto' : 'smooth' });
+      }
+    }
+    requestAnimationFrame(updateScrollUI);
   }
   if (prodSwitch) {
     prodSwitch.querySelectorAll('button').forEach((btn, idx) => {
@@ -2592,7 +3117,10 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
   const lbWrap = document.getElementById('lightboxWrap');
   const lbImg = document.getElementById('lightboxImg');
   const lbCap = document.getElementById('lightboxCap');
-  function closeLightbox() { lightbox.classList.remove('open'); }
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.classList.remove('lb-open');
+  }
   document.querySelectorAll('.is-zoomable').forEach(btn => {
     btn.addEventListener('click', () => {
       const im = btn.querySelector('img');
@@ -2600,6 +3128,7 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
       lbCap.textContent = btn.dataset.zoomCap || '';
       lbWrap.classList.toggle('studio-light', btn.classList.contains('studio-light') || btn.dataset.zoomLight === '1');
       lightbox.classList.add('open');
+      document.body.classList.add('lb-open');
     });
   });
   document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
@@ -2683,10 +3212,95 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
 
   /* ---- Active Nav Highlight (Desktop + Mobile Floating Glass Dock) ---- */
   const navIds = ['mission', 'products', 'engine', 'packages'];
+  const siteNavEl = document.querySelector('.site-nav');
+  const navSkirtEl = siteNavEl ? siteNavEl.querySelector('.nav-skirt') : null;
+  const prodControlsEl = document.querySelector('.prod-controls');
   const desktopNav = document.getElementById('desktopNav');
   const mobileDock = document.getElementById('mobileDock');
   const closingSec = document.querySelector('.closing');
   const heroInner = document.querySelector('.hero-inner');
+
+  function measureNavH() {
+    lastNavH = siteNavEl ? siteNavEl.getBoundingClientRect().height : 56;
+  }
+  measureNavH();
+
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+  function syncStickyBar(bar, isMobile) {
+    if (!bar) return 0;
+    if (!isMobile) {
+      if (bar.dataset.barActive) {
+        bar.dataset.barActive = '';
+        bar.dataset.bgS = '';
+        bar.dataset.ctrlS = '';
+        bar.style.removeProperty('--bar-bg-a');
+        bar.style.removeProperty('--bar-ctrl-a');
+        bar.style.pointerEvents = '';
+      }
+      return 0;
+    }
+    const br = bar.getBoundingClientRect();
+    const barH = br.height;
+    if (barH <= 0) return 0;
+
+    let bgA = 0;
+    let ctrlA = 1;
+    let dockBlock = 0;
+
+    if (br.bottom <= lastNavH - 20) {
+      bgA = 0;
+      ctrlA = 0;
+      dockBlock = 0;
+    } else if (br.top > lastNavH + 28) {
+      bgA = 0;
+      ctrlA = 1;
+      dockBlock = 0;
+    } else if (br.top >= lastNavH) {
+      // Smooth 1:1 approach glide into seamless dock
+      bgA = clamp01((lastNavH + 28 - br.top) / 28);
+      ctrlA = 1;
+      dockBlock = clamp01((lastNavH + 26 - br.top) / 16);
+    } else {
+      // Pinned or exiting upward behind .site-nav: keep backing opaque so zero text bleeds through
+      bgA = 1;
+      const exitP = clamp01((lastNavH - br.top) / Math.max(24, barH * 0.68));
+      ctrlA = 1 - Math.pow(exitP, 1.3);
+      dockBlock = br.bottom >= lastNavH ? 1 : clamp01(1 - (lastNavH - br.bottom) / 18);
+    }
+
+    const bgS = bgA.toFixed(3);
+    const ctrlS = ctrlA.toFixed(3);
+    if (bar.dataset.bgS !== bgS) {
+      bar.dataset.bgS = bgS;
+      bar.style.setProperty('--bar-bg-a', bgS);
+    }
+    if (bar.dataset.ctrlS !== ctrlS) {
+      bar.dataset.ctrlS = ctrlS;
+      bar.style.setProperty('--bar-ctrl-a', ctrlS);
+      bar.style.pointerEvents = ctrlA < 0.15 ? 'none' : '';
+    }
+    bar.dataset.barActive = '1';
+    return dockBlock;
+  }
+
+  function syncAllStickyBars(isMobile) {
+    const b1 = syncStickyBar(prodControlsEl, isMobile);
+    const b2 = syncStickyBar(pkgToolbar, isMobile);
+    if (!navSkirtEl) return;
+    if (!isMobile) {
+      if (navSkirtEl.style.opacity || navSkirtEl.dataset.skirtA) {
+        navSkirtEl.dataset.skirtA = '';
+        navSkirtEl.style.opacity = '';
+      }
+      return;
+    }
+    const skirtA = (1 - Math.max(b1, b2)).toFixed(3);
+    if (navSkirtEl.dataset.skirtA !== skirtA) {
+      navSkirtEl.dataset.skirtA = skirtA;
+      navSkirtEl.style.opacity = skirtA;
+    }
+  }
   let curSection = 'mission';
 
   function setNavActive(id) {
@@ -2747,6 +3361,9 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
       heroInner.style.opacity = (1 - hp * 0.52).toFixed(3);
     }
 
+    const isMobView = window.matchMedia && window.matchMedia('(max-width: 719px)').matches;
+    syncAllStickyBars(isMobView);
+
     const closingTop = closingSec ? closingSec.getBoundingClientRect().top : 9999;
     const showDock = y > 220 && closingTop > window.innerHeight * 0.72;
     if (mobileDock) mobileDock.classList.toggle('visible', showDock);
@@ -2754,14 +3371,16 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
     const now = performance.now();
     if (navLockUntil > now && navLockId) {
       const tEl = document.getElementById(navLockId);
-      if (tEl && Math.abs(tEl.getBoundingClientRect().top - 66) < 28) clearNavLock();
+      const navOffset = siteNavEl ? siteNavEl.offsetHeight + 8 : 66;
+      if (tEl && Math.abs(tEl.getBoundingClientRect().top - navOffset) < 28) clearNavLock();
       else return;
     }
 
+    const spyLine = window.innerHeight * (isMobView ? 0.58 : 0.42);
     let hit = 'mission';
     for (const id of navIds) {
       const sec = document.getElementById(id);
-      if (sec && sec.getBoundingClientRect().top <= window.innerHeight * 0.42) hit = id;
+      if (sec && sec.getBoundingClientRect().top <= spyLine) hit = id;
     }
     if (hit !== curSection) setNavActive(hit);
   }
@@ -2798,15 +3417,23 @@ table.ledger-table { width: 100%; min-width: 650px; border-collapse: separate; b
     }, { passive: true });
   }
 
-  function resizeBg() {
-    bgCanvas.width = Math.min(360, Math.max(200, Math.floor(window.innerWidth * 0.25)));
-    bgCanvas.height = Math.min(240, Math.max(150, Math.floor(window.innerHeight * 0.25)));
+  let lastBgW = 0, lastBgH = 0;
+  function resizeBg(force) {
+    const w = window.innerWidth, h = window.innerHeight;
+    if (!force && w === lastBgW && Math.abs(h - lastBgH) < 160) return;
+    lastBgW = w; lastBgH = h;
+    bgCanvas.width = Math.min(360, Math.max(200, Math.floor(w * 0.25)));
+    bgCanvas.height = Math.min(240, Math.max(150, Math.floor(h * 0.25)));
   }
-  resizeBg();
+  resizeBg(true);
   window.addEventListener('resize', () => {
-    resizeBg();
+    resizeBg(false);
+    measureNavH();
     sceneDirty = true;
     updateTableEdges();
+    const isMobView = window.matchMedia && window.matchMedia('(max-width: 719px)').matches;
+    syncAllStickyBars(isMobView);
+    if (tableNote) tableNote.textContent = pkgNoteText();
     syncAllPills(true);
   }, { passive: true });
   if (window.ResizeObserver) {
